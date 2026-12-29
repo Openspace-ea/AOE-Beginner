@@ -37,48 +37,26 @@ export interface StepProgress {
   earth: boolean
 }
 
-const CONFIG_KEY = 'aoe-beginner-config'
-const PROGRESS_KEY = 'aoe-beginner-progress'
+// 配置（含 API Token）只保存在页面内存中，不写入浏览器存储，刷新即清除
+const LEGACY_STORAGE_KEYS = ['aoe-beginner-config', 'aoe-beginner-progress', 'aoe-beginner-apply-checks']
+try {
+  for (const key of LEGACY_STORAGE_KEYS) localStorage.removeItem(key)
+} catch {
+  // 浏览器禁用存储时忽略
+}
 
 function defaultConfig(): AoeConfig {
   return { token: '', baseUrl: 'https://spacemapper.cn', channel: 'KY' }
 }
 
-function loadConfig(): AoeConfig {
-  try {
-    const text = localStorage.getItem(CONFIG_KEY)
-    if (!text) return defaultConfig()
-    const parsed = JSON.parse(text) as Partial<AoeConfig>
-    return {
-      token: typeof parsed.token === 'string' ? parsed.token : '',
-      baseUrl: typeof parsed.baseUrl === 'string' && parsed.baseUrl ? parsed.baseUrl : 'https://spacemapper.cn',
-      channel: typeof parsed.channel === 'string' && parsed.channel ? parsed.channel : 'KY'
-    }
-  } catch {
-    return defaultConfig()
-  }
-}
-
-function loadProgress(): StepProgress {
-  try {
-    const text = localStorage.getItem(PROGRESS_KEY)
-    if (!text) return { account: false, token: false, fetched: false, table: false, earth: false }
-    const parsed = JSON.parse(text) as Partial<StepProgress>
-    return {
-      account: Boolean(parsed.account),
-      token: Boolean(parsed.token),
-      fetched: Boolean(parsed.fetched),
-      table: Boolean(parsed.table),
-      earth: Boolean(parsed.earth)
-    }
-  } catch {
-    return { account: false, token: false, fetched: false, table: false, earth: false }
-  }
+/** 步骤完成状态只在本次页面会话内有效，刷新页面后重置 */
+function emptyProgress(): StepProgress {
+  return { account: false, token: false, fetched: false, table: false, earth: false }
 }
 
 export const aoeState = reactive({
-  config: loadConfig(),
-  progress: loadProgress(),
+  config: defaultConfig(),
+  progress: emptyProgress(),
   dataset: null as Dataset | null,
   loading: false,
   error: ''
@@ -90,11 +68,6 @@ export function saveConfig(patch: Partial<AoeConfig>): void {
     baseUrl: patch.baseUrl !== undefined ? normalizeBaseUrl(patch.baseUrl) : aoeState.config.baseUrl,
     channel: patch.channel !== undefined ? patch.channel : aoeState.config.channel
   }
-  try {
-    localStorage.setItem(CONFIG_KEY, JSON.stringify(aoeState.config))
-  } catch {
-    // 隐私模式下存储不可用：仅本次会话有效
-  }
 }
 
 export function clearToken(): void {
@@ -102,13 +75,7 @@ export function clearToken(): void {
 }
 
 export function setStep(step: keyof StepProgress, done = true): void {
-  if (aoeState.progress[step] === done) return
   aoeState.progress[step] = done
-  try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(aoeState.progress))
-  } catch {
-    // 忽略隐私模式下存储不可用
-  }
 }
 
 /** 切换当前生效的数据集（用于在 3D 教学页里切换数据来源） */

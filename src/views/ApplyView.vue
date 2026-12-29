@@ -5,8 +5,6 @@ import { setStep } from '@/stores/aoeStore'
 
 const router = useRouter()
 
-const CHECKS_KEY = 'aoe-beginner-apply-checks'
-
 interface ChecklistItem {
   id: string
   title: string
@@ -55,7 +53,7 @@ const items: ChecklistItem[] = [
     tips: [
       'API Token 用于接口鉴权（请求头 Authorization: Bearer <Token>），本教程只需要它。',
       '「API 密钥（Secret Key）」是数据订阅推送用于加解密的，和接口鉴权不是一回事，不要填错。',
-      'Token 等同于密码：不要发到公开仓库、群聊或截图里。本应用只把它保存在你本机浏览器中。'
+      'Token 等同于密码：不要发到公开仓库、群聊或截图里。本应用只把它保存在当前页面内存中，刷新页面即清除，不会写入本地存储。'
     ]
   },
   {
@@ -72,24 +70,12 @@ const items: ChecklistItem[] = [
 
 const checks = reactive<Record<string, boolean>>({})
 
-try {
-  const saved = JSON.parse(localStorage.getItem(CHECKS_KEY) || '{}') as Record<string, boolean>
-  for (const item of items) checks[item.id] = Boolean(saved[item.id])
-} catch {
-  // 忽略损坏的本地记录
-}
-
 const doneCount = computed(() => items.filter((item) => checks[item.id]).length)
 const allDone = computed(() => doneCount.value === items.length)
 
 watch(
   checks,
   () => {
-    try {
-      localStorage.setItem(CHECKS_KEY, JSON.stringify(checks))
-    } catch {
-      // 忽略隐私模式下存储不可用
-    }
     setStep('account', allDone.value)
   },
   { deep: true }
@@ -132,7 +118,7 @@ const faqs = [
       <h1>拿到你的 AOE API Token</h1>
       <p class="lead">
         AOE 轨道数据由「太空地图 spacemapper.cn」提供。个人使用需要先注册账号、提交 Token 申请并通过审核。
-        下面是官方流程与逐项操作清单，每完成一项就勾选一项，进度会保存在本机。
+        下面是官方流程与逐项操作清单，每完成一项就勾选一项；勾选状态只在本次页面会话内有效，刷新页面后会重置。
       </p>
     </header>
 

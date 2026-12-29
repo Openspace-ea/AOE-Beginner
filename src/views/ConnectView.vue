@@ -143,7 +143,7 @@ function currentConfig(): AoeConfig {
 
 function persist(): void {
   saveConfig(currentConfig())
-  savedHint.value = '已保存到本机浏览器'
+  savedHint.value = '已保存（仅本次页面有效）'
   window.setTimeout(() => {
     if (savedHint.value) savedHint.value = ''
   }, 2200)
@@ -253,7 +253,7 @@ const typeEntries = computed(() => {
       <h1>把你的 API Key 接上 AOE 数据源</h1>
       <p class="lead">
         填入上一步拿到的 API Token，点击拉取即可从太空地图获取 AOE 轨道列表。
-        Token 只保存在你本机浏览器里，请求直接从浏览器发往 spacemapper.cn，不经过任何第三方服务器。
+        Token 只保存在当前页面内存中（刷新即清除，不写入浏览器存储），请求直接从浏览器发往 spacemapper.cn，不经过任何第三方服务器。
       </p>
     </header>
 
@@ -283,7 +283,7 @@ const typeEntries = computed(() => {
           </div>
           <p class="hint">
             还没有 Token？<router-link to="/apply">查看申请步骤 →</router-link>
-            　Token 仅保存在本机 localStorage。
+            　Token 仅保存在当前页面内存，刷新页面后需重新填写。
           </p>
         </div>
 

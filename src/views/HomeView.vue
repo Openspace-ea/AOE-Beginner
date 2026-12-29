@@ -73,7 +73,7 @@ const steps = computed(() => [
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">AOE Beginner · 卫星轨道数据入门</p>
-        <h1>从零开始，拿到你的第一份 AOE 卫星轨道数据</h1>
+        <h1>从拿到 AOE 卫星轨道数据开始</h1>
         <p class="lead">
           这是一份写给「从未接触过卫星数据」的人的动手教程：先申请账号和 API Key，
           再把 AOE 数据拉下来用表格看懂每个字段，最后用 3D 地球把卫星渲染在太空里。
