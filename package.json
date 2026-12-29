@@ -1,0 +1,28 @@
+{
+  "name": "aoe-beginner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AOE Beginner — 从零申请 API Key、拉取 AOE 卫星轨道数据、读懂字段并用 3D 地球看卫星",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "satellite.js": "^6.0.1",
+    "three": "^0.186.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/three": "^0.186.0",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.5",
+    "vite-plugin-static-copy": "^2.2.0",
+    "vue-tsc": "^2.2.0"
+  }
+}
