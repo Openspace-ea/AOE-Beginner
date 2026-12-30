@@ -187,7 +187,13 @@ const steps = computed(() => [
 .hero-model {
   width: 100%;
   height: 300px;
-  pointer-events: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.hero-model:active {
+  cursor: grabbing;
 }
 
 .hero-model-error {

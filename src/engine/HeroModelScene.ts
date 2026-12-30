@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 
@@ -6,9 +7,11 @@ function assetUrl(path: string): string {
   return new URL(`${import.meta.env.BASE_URL}${path}`, document.baseURI).href
 }
 
-/** 镜头绕模型缓慢环绕的角速度（弧度/秒），转一圈约 90 秒 */
+/** 镜头自动环绕角速度（弧度/秒），转一圈约 90 秒；换算成 OrbitControls 的 autoRotateSpeed */
 const ORBIT_SPEED = 0.07
-/** 镜头俯仰角（弧度） */
+const AUTO_ROTATE_SPEED = (ORBIT_SPEED * 60) / (Math.PI * 2)
+/** 初始镜头方位角与俯仰角（弧度） */
+const INITIAL_AZIMUTH = 0.6
 const ELEVATION = 0.32
 /** 模型归一化后的最大边长（场景单位） */
 const MODEL_MAX_DIM = 3.12
@@ -19,19 +22,20 @@ export interface HeroModelSceneOptions {
 
 /**
  * 首页 Hero 区的 Jason-2 卫星 3D 展示：
- * 透明背景叠加在页面上，模型居中归一化，镜头缓慢环绕转动。
+ * 透明背景叠加在页面上，模型居中归一化，镜头缓慢自动环绕；
+ * 支持鼠标拖拽旋转、滚轮缩放（OrbitControls）。
  */
 export class HeroModelScene {
   private readonly renderer: THREE.WebGLRenderer
   private readonly scene = new THREE.Scene()
   private readonly camera: THREE.PerspectiveCamera
+  private readonly controls: OrbitControls
   private readonly resizeObserver: ResizeObserver
   private readonly dracoLoader: DRACOLoader
 
   private disposed = false
-  private lastTick = 0
-  private azimuth = 0.6
-  private distance = 5
+  private interacted = false
+  private fitDist = 5
   private modelRadius = 1.3
 
   constructor(
@@ -66,10 +70,26 @@ export class HeroModelScene {
     this.dracoLoader = new DRACOLoader()
     this.dracoLoader.setDecoderPath(assetUrl('assets/draco/'))
 
+    // 轨道控制：拖拽旋转、滚轮缩放、镜头缓慢自动环绕
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.controls.target.set(0, 0, 0)
+    this.controls.enableDamping = true
+    this.controls.dampingFactor = 0.08
+    this.controls.enablePan = false
+    this.controls.rotateSpeed = 0.85
+    this.controls.zoomSpeed = 0.8
+    this.controls.autoRotate = true
+    this.controls.autoRotateSpeed = AUTO_ROTATE_SPEED
+    this.controls.minPolarAngle = 0.15
+    this.controls.maxPolarAngle = Math.PI - 0.15
+    this.controls.addEventListener('start', () => {
+      this.interacted = true
+    })
+
     this.resizeObserver = new ResizeObserver(() => this.handleResize())
     this.resizeObserver.observe(container)
 
-    this.updateCamera()
+    this.applyFitDistance()
     this.renderer.setAnimationLoop(this.tick)
     void this.loadModel(options)
   }
@@ -99,7 +119,7 @@ export class HeroModelScene {
       this.scene.add(holder)
 
       this.modelRadius = (MODEL_MAX_DIM / 2) * Math.SQRT2 * 0.82
-      this.fitDistance()
+      this.applyFitDistance()
     } catch (cause) {
       if (!this.disposed) {
         options.onError?.(cause instanceof Error ? cause.message : String(cause))
@@ -107,23 +127,23 @@ export class HeroModelScene {
     }
   }
 
-  /** 根据画布宽高比计算合适的镜头距离，保证模型完整可见 */
-  private fitDistance(): void {
+  /** 根据画布宽高比计算合适的镜头距离与缩放范围；用户未手动操作前自动适配 */
+  private applyFitDistance(): void {
     const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2)
     const tan = Math.tan(halfFov)
     const aspect = Math.min(1, this.camera.aspect)
-    this.distance = Math.max(3.4, (this.modelRadius * 1.12) / (tan * aspect))
-    this.updateCamera()
-  }
-
-  private updateCamera(): void {
-    const cosElevation = Math.cos(ELEVATION)
-    this.camera.position.set(
-      this.distance * cosElevation * Math.sin(this.azimuth),
-      this.distance * Math.sin(ELEVATION),
-      this.distance * cosElevation * Math.cos(this.azimuth)
-    )
-    this.camera.lookAt(0, 0, 0)
+    this.fitDist = Math.max(3.4, (this.modelRadius * 1.12) / (tan * aspect))
+    this.controls.minDistance = this.modelRadius * 1.15
+    this.controls.maxDistance = this.fitDist * 2.4
+    if (!this.interacted) {
+      const cosElevation = Math.cos(ELEVATION)
+      this.camera.position.set(
+        this.fitDist * cosElevation * Math.sin(INITIAL_AZIMUTH),
+        this.fitDist * Math.sin(ELEVATION),
+        this.fitDist * cosElevation * Math.cos(INITIAL_AZIMUTH)
+      )
+      this.controls.update()
+    }
   }
 
   private handleResize(): void {
@@ -133,17 +153,12 @@ export class HeroModelScene {
     this.renderer.setSize(width, height, false)
     this.camera.aspect = width / height
     this.camera.updateProjectionMatrix()
-    this.fitDistance()
+    this.applyFitDistance()
   }
 
   private readonly tick = (): void => {
     if (this.disposed) return
-    const now = performance.now()
-    const dt = this.lastTick ? Math.min(0.05, (now - this.lastTick) / 1000) : 0
-    this.lastTick = now
-    // 镜头绕模型匀速缓慢环绕
-    this.azimuth += dt * ORBIT_SPEED
-    this.updateCamera()
+    this.controls.update()
     this.renderer.render(this.scene, this.camera)
   }
 
@@ -168,6 +183,7 @@ export class HeroModelScene {
     this.disposed = true
     this.renderer.setAnimationLoop(null)
     this.resizeObserver.disconnect()
+    this.controls.dispose()
     for (const child of this.scene.children) this.disposeObject(child)
     this.dracoLoader.dispose()
     this.renderer.dispose()
