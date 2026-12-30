@@ -1,0 +1,61 @@
+name: Daily AOE Snapshot
+
+on:
+  schedule:
+    # 每天 UTC 02:00（北京时间 10:00）自动拉取
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-aoe-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build AOE SDK
+        run: |
+          npm ci --prefix aoe-sdk/typescript
+          npm run build --prefix aoe-sdk/typescript
+
+      - name: Fetch daily snapshot
+        id: fetch
+        env:
+          AOE_TOKEN: ${{ secrets.AOE_TOKEN }}
+          AOE_CHANNEL: KY
+        run: node scripts/daily-snapshot.mjs
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT_DATE: ${{ steps.fetch.outputs.date }}
+          SNAPSHOT_ASSET: ${{ steps.fetch.outputs.asset }}
+          SNAPSHOT_FILE: ${{ steps.fetch.outputs.file_name }}
+          SNAPSHOT_COUNT: ${{ steps.fetch.outputs.count }}
+          SNAPSHOT_SOURCE_COUNT: ${{ steps.fetch.outputs.source_count }}
+          SNAPSHOT_SHA256: ${{ steps.fetch.outputs.sha256 }}
+        run: |
+          TAG="snapshot-${SNAPSHOT_DATE}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag
+          fi
+          gh release create "$TAG" "$SNAPSHOT_ASSET" \
+            --title "AOE 每日快照 ${SNAPSHOT_DATE}" \
+            --notes "每日 AOE 全量轨道数据快照（UTC ${SNAPSHOT_DATE}）。
+
+          - 目标数量：${SNAPSHOT_COUNT}
+          - 原始记录：${SNAPSHOT_SOURCE_COUNT}
+          - 文件：\`${SNAPSHOT_FILE}\`（gzip 压缩 JSON，解压后为 \`{ source, exportedAt, sourceCount, count, items }\`）
+          - SHA-256：\`${SNAPSHOT_SHA256}\`"
