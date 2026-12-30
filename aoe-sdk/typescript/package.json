@@ -1,0 +1,50 @@
+{
+  "name": "@openspace-ea/aoe-sdk",
+  "version": "0.1.0",
+  "description": "Open-source SDK for SpaceMapper AOE orbital data (TypeScript / JavaScript)",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "aoe",
+    "space",
+    "satellite",
+    "orbit",
+    "tle",
+    "omm",
+    "sgp4",
+    "spacemapper"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Openspace-ea/AOE-Beginner.git",
+    "directory": "aoe-sdk/typescript"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.6.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

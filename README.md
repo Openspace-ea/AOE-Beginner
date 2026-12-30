@@ -4,7 +4,7 @@
 
 ## 功能
 
-- **概览**：学习路径、进度状态与 AOE 数据简介，右侧展示 Jason-2 卫星 3D 模型（镜头缓慢环绕）。
+- **概览**：学习路径、进度状态与 AOE 数据简介，右侧展示 Jason-2 卫星 3D 模型（镜头缓慢环绕，支持鼠标拖拽旋转与滚轮缩放）。
 - **申请 API Key**：官方申请流程与逐项勾选清单，说明 API Token 与 API 密钥的区别，并给出最小 curl 示例。
 - **配置并拉取**：填写 API Token 测试连接并流式拉取 AOE 数据；也支持加载内置示例快照（约 2.5 万条，离线可用）或导入本地 JSON 文件。Token 只保存在当前页面内存中，刷新页面即清除，不写入浏览器存储。
 - **表格读字段**：分页浏览数据，点击任意字段查看中文解释、单位、原始字段名与读懂要点；可跳转到 3D 页查看指定卫星。
@@ -12,6 +12,14 @@
   1. 用 Three.js 一步步渲染地球：场景与相机 → 球体贴图 → 昼夜、云层、大气辉光着色器；
   2. 选择 AOE 数据来源，可指定单颗卫星或默认抽样 20 颗代表性目标；
   3. 通过 SGP4 传播位置并渲染卫星模型，同时为每颗卫星绘制闭环轨道（解析椭圆 + 惯性系固定，按格林尼治恒星时整体旋转，无首尾缺口与抖动），支持点选、搜索、镜头跟随、时间暂停与倍速。
+
+## 子项目：AOE SDK
+
+仓库 `aoe-sdk/` 目录提供可独立使用的开源 SDK（TypeScript / JavaScript 与 Python 双实现），与教学应用共享同一套字段归一化、类型推断、轨道换算与中文词典逻辑：
+
+- `aoe-sdk/typescript/`：npm 包 `@openspace-ea/aoe-sdk`，零运行时依赖，Node.js 18+
+- `aoe-sdk/python/`：PyPI 包 `aoe-sdk`，仅依赖标准库，Python 3.9+
+- 详情与使用示例见 [aoe-sdk/README.md](aoe-sdk/README.md)，字段词典见 [aoe-sdk/docs/FIELDS.md](aoe-sdk/docs/FIELDS.md)
 
 ## 技术栈
 
@@ -34,6 +42,7 @@ npm run preview    # 预览生产构建
 ## 目录结构
 
 ```
+aoe-sdk/                       AOE SDK 子项目（TypeScript / Python）
 public/data/aoeSnapshot.json   内置示例快照
 src/views/                     五个页面（概览 / 申请 / 配置拉取 / 表格 / 3D）
 src/engine/ThreeGlobe.ts       Three.js 地球（昼夜、云层、大气辉光）

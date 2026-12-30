@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aoe-sdk"
+version = "0.1.0"
+description = "Open-source SDK for SpaceMapper AOE orbital data (Python)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Openspace-ea" }]
+keywords = ["aoe", "space", "satellite", "orbit", "tle", "omm", "sgp4", "spacemapper"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Astronomy"
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Openspace-ea/AOE-Beginner/tree/main/aoe-sdk"
+Repository = "https://github.com/Openspace-ea/AOE-Beginner"
+
+[tool.setuptools.packages.find]
+include = ["aoe_sdk*"]
