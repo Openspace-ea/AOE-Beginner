@@ -2,10 +2,15 @@
 
 写给「从未接触过卫星数据」的人的动手教程站点：从申请太空地图（spacemapper.cn）账号和 API Key 开始，拉取 AOE（ADS Orbital Elements）轨道数据，用表格读懂每个字段，最后用 Three.js 把地球和卫星亲手渲染到 3D 场景里。
 
-本仓库同时包含教学应用与可独立使用的 **AOE SDK** 子项目，方便学完之后在自己的项目里复用同一套数据能力。
+本仓库同时包含教学应用、**AOE 字段与格式文档站** 与可独立使用的 **AOE SDK** 子项目，方便学完之后查阅字段、复用同一套数据能力。
 
-- 在线体验：https://openspace-ea.com/aoe-beginner/
+- 在线教学站：https://openspace-ea.com/aoe-beginner/
+- 字段与格式文档站：https://openspace-ea.com/aoe-docs/
+- 社区资源入口：[Awesome AOE](https://github.com/Openspace-ea/awesome-aoe)
+- 每日快照：[Releases](https://github.com/Openspace-ea/AOE-Beginner/releases)
 - 仓库地址：https://github.com/Openspace-ea/AOE-Beginner
+
+完整的社区链路：**Awesome AOE（入口）→ AOE 文档站（字段 / 格式 / API）→ AOE SDK 与每日快照（动手使用）→ AOE Beginner 教学站（从零实践）**。
 
 ## 教学应用功能
 
@@ -35,6 +40,12 @@ AOE Beginner/
 │   ├── typescript/             npm 包 @openspace-ea/aoe-sdk
 │   ├── python/                 PyPI 包 aoe-sdk
 │   └── docs/FIELDS.md          字段词典
+├── aoe-docs/                   子项目：AOE 字段与格式文档站（VitePress）
+│   ├── .vitepress/             站点配置、主题与交互组件
+│   ├── guide/ fields/ formats/ api/   文档页面
+│   ├── public/openapi/         OpenAPI 3.1 规范
+│   ├── public/postman/         Postman 集合与环境变量
+│   └── scripts/                字段数据同步脚本
 ├── index.html
 ├── vite.config.ts
 └── package.json
@@ -89,6 +100,24 @@ print(result.meta.count, result.items[0].name)
 
 更多用法、参数、错误处理与字段说明见 [aoe-sdk/README.md](aoe-sdk/README.md) 与 [aoe-sdk/docs/FIELDS.md](aoe-sdk/docs/FIELDS.md)。
 
+## 子项目：AOE 文档站
+
+`aoe-docs/` 是基于 VitePress 的静态文档站，线上地址 https://openspace-ea.com/aoe-docs/，内容与 SDK 字段定义同源：
+
+- **字段词典**：19 个字段的单位、接口原始字段、中文释义、示例值与「怎么看」，支持分组筛选与关键词搜索的交互式速查。
+- **格式与坐标系**：JSON 原始记录与归一化结构对照、TLE 两行根数位次、OMM 字段映射、快照结构；ECI → ECEF → 经纬高与 Three.js 场景映射、派生量公式与轨道参数快算器。
+- **API 与工具**：接口参考与错误处理、可交互浏览的 OpenAPI 3.1 规范、可导入的 Postman 集合与环境变量、curl / SDK 示例。
+- **数据与生态**：每日快照与内置示例数据的加载方式、AOE 社区链路入口。
+
+```bash
+npm run docs:dev      # 本地开发，http://127.0.0.1:5174/aoe-docs/
+npm run docs:build    # 生产构建，输出到 aoe-docs/.vitepress/dist/
+npm run docs:preview  # 预览构建产物
+npm run docs:sync     # 从 SDK 的 FIELD_DOCS 重新生成文档字段数据
+```
+
+> 首次运行需先在 `aoe-docs/` 下执行 `npm install`；`docs:sync` 需要先构建 `aoe-sdk/typescript`。
+
 ## 每日快照机制
 
 仓库通过 GitHub Actions 每天自动归档一份 AOE 全量轨道数据快照，发布到 GitHub Releases，供社区下载与复现分析：
@@ -131,6 +160,8 @@ npm run preview    # 预览生产构建
 `vite.config.ts` 使用 `base: './'` 与 hash 路由，`npm run build` 后的 `dist/` 可直接部署到任意静态托管（如 GitHub Pages、Vercel、Netlify）或子路径下，无需服务端配置。
 
 当前线上地址：https://openspace-ea.com/aoe-beginner/
+
+文档站 `aoe-docs/` 的 `base` 为 `/aoe-docs/`，`npm run docs:build` 后将 `aoe-docs/.vitepress/dist/` 的内容上传到服务器 `/var/www/aoe-docs/`，并由 nginx 将 `/aoe-docs/` 指向该目录即可；当前线上地址：https://openspace-ea.com/aoe-docs/
 
 ## 说明
 

@@ -4,6 +4,8 @@
 
 本 SDK 是 [AOE Beginner](https://github.com/Openspace-ea/AOE-Beginner) 仓库下的子项目，位于 `aoe-sdk/` 目录，可独立安装使用，也可配合教学应用一起阅读。
 
+字段释义、格式映射、坐标系转换与接口文档见 [AOE 文档站](https://openspace-ea.com/aoe-docs/)；更多社区资源见 [Awesome AOE](https://github.com/Openspace-ea/awesome-aoe)。
+
 ## 特性
 
 - 一行代码拉取 AOE 全量轨道数据，自动兼容多种接口返回结构（数组、`data` / `list` / `records` / `rows` / `items` / `result` 包裹）

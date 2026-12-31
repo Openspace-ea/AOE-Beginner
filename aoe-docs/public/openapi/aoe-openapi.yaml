@@ -1,0 +1,294 @@
+openapi: 3.1.0
+info:
+  title: AOE 轨道数据接口
+  version: 0.1.0
+  summary: 太空地图 AOE（ADS Orbital Elements）列表接口的 OpenAPI 描述
+  description: |
+    本规范根据当前公开的 AOE 接口行为与 AOE SDK 实现整理，供文档阅读、Postman 导入与接口调试使用。
+    AOE 接口需要太空地图 API Key，请勿在公开仓库、截图或 Issue 中泄露你的 Token。
+    接口响应可能是数组，也可能包裹在 `data` / `list` / `records` / `rows` / `items` / `result` 中；
+    AOE SDK 会自动兼容这些包裹结构并归一化为 `CatalogItem`。
+servers:
+  - url: https://spacemapper.cn
+    description: 太空地图 AOE 接口
+tags:
+  - name: AOE
+    description: AOE 轨道数据列表接口
+paths:
+  /cgi/orbital/aoe/list:
+    get:
+      tags:
+        - AOE
+      operationId: listAoe
+      summary: 获取 AOE 轨道数据列表
+      description: |
+        拉取 AOE（ADS Orbital Elements）轨道数据。不传 `catId` 时返回当前通道的全量列表；
+        传入 `catId` 时按 NORAD / AOE 编目编号查询单个目标。
+        接口固定使用 `channel=KY`、`format=json`。
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: channel
+          in: query
+          required: false
+          description: 数据通道。AOE Beginner 与 AOE SDK 固定使用 `KY`。
+          schema:
+            type: string
+            enum:
+              - KY
+            default: KY
+          example: KY
+        - name: format
+          in: query
+          required: false
+          description: 响应格式。文档与 SDK 固定请求 `json`。
+          schema:
+            type: string
+            enum:
+              - json
+            default: json
+          example: json
+        - name: catId
+          in: query
+          required: false
+          description: 按 NORAD / AOE 编目编号查询单个目标，例如国际空间站 `25544`、中国空间站天和核心舱 `48274`。
+          schema:
+            type: string
+          example: "25544"
+      responses:
+        '200':
+          description: 请求成功。响应体为原始记录数组，或包裹在 `data` / `list` / `records` / `rows` / `items` / `result` 中的数组。
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/AoeRawRecord'
+                  - $ref: '#/components/schemas/AoeListEnvelope'
+        '401':
+          description: 鉴权失败：API Key 无效、已过期、未开通接口权限，或 Token 申请尚未通过审核。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AoeErrorResponse'
+        '403':
+          description: 无权限访问该接口或数据通道。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AoeErrorResponse'
+        '4XX':
+          description: 请求错误（参数格式不正确、路径不存在等）。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AoeErrorResponse'
+        '5XX':
+          description: 服务端异常，稍后重试。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AoeErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API Key
+      description: 将太空地图个人中心申请的 API Key 放入 `Authorization` 请求头，格式为 `Bearer <Token>`。
+  schemas:
+    AoeRawRecord:
+      type: object
+      description: 接口返回的原始记录，字段名使用大写蛇形命名。不同批次或通道可能返回别名，SDK 会自动归一化。
+      properties:
+        OBJECT_NAME:
+          type: string
+          description: 空间目标名称。
+          example: ISS (ZARYA)
+        OBJECT_ID:
+          type: string
+          description: 国际编号（发射年份-当年发射序号+件号），如 `1998-067A`。
+          example: 1998-067A
+        NORAD_CAT_ID:
+          type: integer
+          description: NORAD / AOE 编目编号。
+          example: 25544
+        OBJECT_TYPE:
+          type: string
+          description: 目标类型原文，如 PAYLOAD、DEBRIS、ROCKET BODY。
+          example: PAYLOAD
+        EPOCH:
+          type: string
+          description: 轨道历元（UTC），可能是 ISO 时间或紧凑时间戳，SDK 会统一为 ISO UTC。
+          example: "2026-12-24T11:00:00Z"
+        MEAN_MOTION:
+          type: number
+          description: 平运动（圈/天）。
+          example: 15.499657
+        MEAN_MOTION_DOT:
+          type: number
+          description: 平运动一阶导数（圈/天²）。
+          example: 0
+        ECCENTRICITY:
+          type: number
+          description: 偏心率（0 ~ 1）。
+          example: 0.0006736
+        INCLINATION:
+          type: number
+          description: 轨道倾角（度）。
+          example: 51.633
+        RA_OF_ASC_NODE:
+          type: number
+          description: 升交点赤经（度）。
+          example: 78.3463
+        ARG_OF_PERICENTER:
+          type: number
+          description: 近地点幅角（度）。
+          example: 163.546
+        MEAN_ANOMALY:
+          type: number
+          description: 平近点角（度）。
+          example: 89.1003
+        BSTAR:
+          type: number
+          description: B* 大气阻力项（1/地球半径）；紧凑科学计数法如 `98593-4` 表示 0.98593×10⁻⁴。
+          example: 0.0000987
+        REV_AT_EPOCH:
+          type: integer
+          description: 历元轨道累计圈数。
+          example: 0
+      additionalProperties: true
+    AoeListEnvelope:
+      type: object
+      description: 列表响应包裹结构之一。接口可能将记录数组放在 `data`、`list`、`records`、`rows`、`items` 或 `result` 中，SDK 支持一层嵌套。
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AoeRawRecord'
+        list:
+          type: array
+          items:
+            $ref: '#/components/schemas/AoeRawRecord'
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/AoeRawRecord'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/AoeRawRecord'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AoeRawRecord'
+        result:
+          type: array
+          items:
+            $ref: '#/components/schemas/AoeRawRecord'
+      additionalProperties: true
+    AoeErrorResponse:
+      type: object
+      description: 接口返回的业务错误信息；SDK 会读取 `code` 与 `msg` / `message` 并抛出 `AoeApiError`。
+      properties:
+        code:
+          type: integer
+          description: 业务状态码；`code=0` 通常表示正常。
+          example: 1
+        msg:
+          type: string
+          description: 业务提示信息。
+          example: 请先登录或检查 API Key 是否有效
+        message:
+          type: string
+          description: 部分响应使用 `message` 替代 `msg`。
+      additionalProperties: true
+    CatalogItem:
+      type: object
+      description: AOE SDK 归一化后的统一目标结构（TypeScript `CatalogItem` / Python `CatalogItem`）。
+      required:
+        - id
+        - norad
+        - name
+        - type
+        - meanMotion
+        - eccentricity
+        - inclination
+        - raan
+        - argPerigee
+        - meanAnomaly
+      properties:
+        id:
+          type: string
+          description: 归一化 ID，形如 `aoe-25544`。
+          example: aoe-25544
+        norad:
+          type: integer
+          description: NORAD / AOE 编目编号。
+          example: 25544
+        name:
+          type: string
+          description: 目标名称。
+          example: ISS (ZARYA)
+        type:
+          type: string
+          enum:
+            - payload
+            - debris
+            - rocketBody
+          description: 目标类型：卫星载荷 / 碎片 / 火箭残骸。
+          example: payload
+        objectId:
+          type: string
+          description: 国际编号，如 `1998-067A`。
+          example: 1998-067A
+        epoch:
+          type: string
+          format: date-time
+          description: 轨道历元（ISO UTC）。
+          example: "2026-12-24T11:00:00Z"
+        meanMotion:
+          type: number
+          description: 平运动（圈/天）。
+          example: 15.499657
+        meanMotionDot:
+          type: number
+          description: 平运动一阶导数（圈/天²）。
+          example: 0
+        eccentricity:
+          type: number
+          description: 偏心率（0 ~ 1）。
+          example: 0.0006736
+        inclination:
+          type: number
+          description: 轨道倾角（度）。
+          example: 51.633
+        raan:
+          type: number
+          description: 升交点赤经（度）。
+          example: 78.3463
+        argPerigee:
+          type: number
+          description: 近地点幅角（度）。
+          example: 163.546
+        meanAnomaly:
+          type: number
+          description: 平近点角（度）。
+          example: 89.1003
+        bstar:
+          type: number
+          description: B* 大气阻力项（1/地球半径）。
+          example: 0.0000987
+        revNum:
+          type: integer
+          description: 历元轨道累计圈数。
+          example: 0
+        sourceObjectType:
+          type: string
+          description: 数据源原始类型标注，如 PAYLOAD / DEBRIS / ROCKET BODY。
+          example: PAYLOAD
+        raw:
+          type: object
+          description: 接口返回的原始记录；发布到每日快照时会剔除。
+          additionalProperties: true

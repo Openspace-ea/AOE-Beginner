@@ -1,0 +1,18 @@
+{
+  "id": "aoe-25544",
+  "norad": 25544,
+  "name": "ISS (ZARYA)",
+  "type": "payload",
+  "objectId": "1998-067A",
+  "epoch": "2026-12-24T11:00:00Z",
+  "meanMotion": 15.499657,
+  "meanMotionDot": 0,
+  "eccentricity": 0.0006736,
+  "inclination": 51.633,
+  "raan": 78.3463,
+  "argPerigee": 163.546,
+  "meanAnomaly": 89.1003,
+  "bstar": 0.0000987,
+  "revNum": 0,
+  "sourceObjectType": "PAYLOAD"
+}

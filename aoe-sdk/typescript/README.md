@@ -2,6 +2,8 @@
 
 太空地图 AOE 轨道数据接口的 TypeScript / JavaScript SDK。零运行时依赖，Node.js 18+（内置 `fetch`），也可在浏览器中使用。
 
+字段词典、格式与坐标系速查、OpenAPI 规范与 Postman 集合见 [AOE 文档站](https://openspace-ea.com/aoe-docs/)。
+
 ## 安装
 
 ```bash

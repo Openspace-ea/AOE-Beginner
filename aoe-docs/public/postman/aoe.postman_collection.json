@@ -1,0 +1,204 @@
+{
+  "info": {
+    "_postman_id": "a3e7b2c1-4f8e-4b6a-9d2a-aoe000000001",
+    "name": "AOE 轨道数据接口（AOE Beginner）",
+    "description": "太空地图 AOE 列表接口的 Postman 集合。\n\n使用前请在环境或集合变量中填写 `token`（你的太空地图 API Key），不要将 Token 提交到公开仓库。\n接口固定使用 channel=KY、format=json。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "测试连接：查询国际空间站（25544）",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('响应可解析为 JSON', function () {",
+              "  pm.response.json();",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cgi/orbital/aoe/list?channel=KY&format=json&catId=25544",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cgi",
+            "orbital",
+            "aoe",
+            "list"
+          ],
+          "query": [
+            {
+              "key": "channel",
+              "value": "{{channel}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            },
+            {
+              "key": "catId",
+              "value": "25544",
+              "description": "国际空间站 NORAD 编号"
+            }
+          ]
+        },
+        "description": "用 NORAD 25544 探测 Token 是否可用。若返回鉴权失败，请检查 API Key 是否完整、是否已开通 AOE 接口权限。"
+      },
+      "response": []
+    },
+    {
+      "name": "拉取全量 AOE 列表",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "const keys = ['data', 'list', 'records', 'rows', 'items', 'result'];",
+              "let records = Array.isArray(body) ? body : null;",
+              "if (!records && body && typeof body === 'object') {",
+              "  for (const key of keys) {",
+              "    if (Array.isArray(body[key])) { records = body[key]; break; }",
+              "    if (body[key] && typeof body[key] === 'object') {",
+              "      for (const inner of keys) {",
+              "        if (Array.isArray(body[key][inner])) { records = body[key][inner]; break; }",
+              "      }",
+              "    }",
+              "    if (records) break;",
+              "  }",
+              "}",
+              "console.log('记录数：', records ? records.length : 0);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cgi/orbital/aoe/list?channel=KY&format=json",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cgi",
+            "orbital",
+            "aoe",
+            "list"
+          ],
+          "query": [
+            {
+              "key": "channel",
+              "value": "{{channel}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "description": "拉取当前通道的全量 AOE 轨道数据。返回体积较大，建议在 Postman 中查看响应大小，或用 curl 保存到文件后交给 SDK 解析。"
+      },
+      "response": []
+    },
+    {
+      "name": "按 NORAD 编号查询单个目标",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cgi/orbital/aoe/list?channel=KY&format=json&catId={{norad}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cgi",
+            "orbital",
+            "aoe",
+            "list"
+          ],
+          "query": [
+            {
+              "key": "channel",
+              "value": "{{channel}}"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            },
+            {
+              "key": "catId",
+              "value": "{{norad}}",
+              "description": "要查询的 NORAD / AOE 编目编号"
+            }
+          ]
+        },
+        "description": "把集合变量 `norad` 改成想查的编号即可，例如国际空间站 25544、中国空间站天和核心舱 48274。"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://spacemapper.cn",
+      "type": "string"
+    },
+    {
+      "key": "channel",
+      "value": "KY",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "norad",
+      "value": "25544",
+      "type": "string"
+    }
+  ]
+}

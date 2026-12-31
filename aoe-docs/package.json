@@ -1,0 +1,18 @@
+{
+  "name": "aoe-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AOE 字段与格式文档站：字段词典、JSON/TLE/OMM 映射、ECI/ECEF 转换速查、OpenAPI 与 Postman 集合",
+  "scripts": {
+    "dev": "vitepress dev --host 127.0.0.1 --port 5174",
+    "build": "vitepress build",
+    "preview": "vitepress preview --host 127.0.0.1 --port 5174",
+    "sync": "node scripts/sync-data.mjs",
+    "check": "node scripts/check-docs.mjs"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.0",
+    "vitepress": "^1.6.4"
+  }
+}

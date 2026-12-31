@@ -8,7 +8,12 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "typecheck": "vue-tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "docs:dev": "npm --prefix aoe-docs run dev",
+    "docs:build": "npm --prefix aoe-docs run build",
+    "docs:preview": "npm --prefix aoe-docs run preview",
+    "docs:sync": "npm --prefix aoe-docs run sync",
+    "docs:check": "npm --prefix aoe-docs run check"
   },
   "dependencies": {
     "satellite.js": "^6.0.1",
