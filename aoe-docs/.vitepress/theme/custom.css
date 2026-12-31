@@ -155,7 +155,7 @@ body {
 }
 
 .VPHero .main {
-  max-width: 680px;
+  max-width: 960px;
 }
 
 .VPHero .name {
@@ -167,8 +167,8 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  font-size: 46px;
-  line-height: 1.16;
+  font-size: 40px !important;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
@@ -183,7 +183,7 @@ body {
   color: var(--vp-c-text-2);
   font-size: 15px;
   line-height: 1.85;
-  max-width: 600px;
+  max-width: 920px;
   margin-top: 14px;
 }
 
@@ -211,39 +211,9 @@ body {
   border: 1px solid #2c4264;
 }
 
-.VPHero .image {
-  min-width: 360px;
-}
-
-.VPHero .image-container {
-  width: 400px;
-  height: 400px;
-  transform: none !important;
-}
-
-.VPHero .image-bg {
-  display: none;
-}
-
-.VPHero .image-src {
-  max-width: 400px;
-  max-height: 400px;
-  filter: drop-shadow(0 24px 60px rgba(47, 134, 232, 0.25));
-}
-
 @media (max-width: 960px) {
-  .VPHero .image-container {
-    width: 280px;
-    height: 280px;
-  }
-
-  .VPHero .image-src {
-    max-width: 280px;
-    max-height: 280px;
-  }
-
   .VPHero .name .clip {
-    font-size: 34px;
+    font-size: 32px !important;
   }
 
   .VPHero .text {

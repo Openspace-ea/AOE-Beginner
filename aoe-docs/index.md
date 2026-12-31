@@ -1,12 +1,8 @@
 ---
 layout: home
 hero:
-  name: AOE 字段与格式文档
-  text: 读懂卫星轨道数据，从字段到坐标系
-  tagline: 面向中文社区的 AOE（ADS Orbital Elements）参考手册：19 个字段的含义与单位、JSON / TLE / OMM 字段映射、ECI / ECEF 转换速查，以及可直接导入的 OpenAPI 规范、Postman 集合与 curl 示例。
-  image:
-    src: /hero-orbit.svg
-    alt: AOE 轨道数据示意
+  name: AOE 文档
+  tagline: 读懂卫星轨道数据：19 个字段的含义与单位、JSON / TLE / OMM 字段映射、ECI / ECEF 转换速查，以及可直接导入的 OpenAPI 规范、Postman 集合与 curl 示例。
   actions:
     - theme: brand
       text: 快速开始
