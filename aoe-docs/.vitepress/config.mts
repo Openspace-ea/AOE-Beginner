@@ -8,7 +8,7 @@ export default defineConfig({
   description:
     'AOE（ADS Orbital Elements）卫星轨道数据字段与格式文档：字段词典、JSON / TLE / OMM 映射、ECI / ECEF 转换速查、OpenAPI 规范与 Postman 集合。',
   base: '/aoe-docs/',
-  appearance: false,
+  appearance: 'force-dark',
   head: [
     ['meta', { name: 'theme-color', content: '#05070d' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/aoe-docs/logo.svg' }]

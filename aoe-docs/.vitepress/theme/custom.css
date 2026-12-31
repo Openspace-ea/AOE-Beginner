@@ -1,4 +1,5 @@
-:root {
+:root,
+html.dark {
   color-scheme: dark;
 
   --vp-c-bg: #05070d;
