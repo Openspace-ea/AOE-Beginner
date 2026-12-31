@@ -93,7 +93,7 @@ print(result.meta.count, result.items[0].name)
 
 仓库通过 GitHub Actions 每天自动归档一份 AOE 全量轨道数据快照，发布到 GitHub Releases，供社区下载与复现分析：
 
-- 工作流：[.github/workflows/daily-snapshot.yml](.github/workflows/daily-snapshot.yml)，每天 UTC 02:00（北京时间 10:00）自动运行，也支持在 Actions 页面手动触发（`workflow_dispatch`）。
+- 工作流：[.github/workflows/daily-snapshot.yml](.github/workflows/daily-snapshot.yml)，每天 UTC 02:17（北京时间 10:17）主运行，UTC 05:43 备用重试（避开整点调度高峰；若当日快照已存在则跳过），也支持在 Actions 页面手动触发（`workflow_dispatch`）。
 - 脚本：[scripts/daily-snapshot.mjs](scripts/daily-snapshot.mjs)，复用 `aoe-sdk/typescript` 拉取并归一化数据，生成 `aoe-snapshot-YYYY-MM-DD.json.gz`。
 - 存储：每天创建一个 Release，标签为 `snapshot-YYYY-MM-DD`，附件即当日快照；快照不提交进 Git 仓库，避免仓库膨胀。
 - 格式：gzip 压缩的 JSON，解压后为 `{ source, exportedAt, sourceCount, count, items }`，`items` 字段与教学应用内置示例快照一致（不含原始 `raw` 记录）。

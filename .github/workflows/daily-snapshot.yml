@@ -2,8 +2,10 @@ name: Daily AOE Snapshot
 
 on:
   schedule:
-    # 每天 UTC 02:00（北京时间 10:00）自动拉取
-    - cron: '0 2 * * *'
+    # 每天 UTC 02:17（北京时间 10:17）主运行；避开整点调度高峰
+    - cron: '17 2 * * *'
+    # 备用重试：若主运行被 GitHub 调度延迟或丢弃，UTC 05:43 再尝试
+    - cron: '43 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -25,19 +27,35 @@ jobs:
         with:
           node-version: 20
 
+      - name: Check today's snapshot
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE=$(date -u +%F)
+          if gh release view "snapshot-${DATE}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "今日快照已存在：snapshot-${DATE}，跳过本次自动运行"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build AOE SDK
+        if: github.event_name == 'workflow_dispatch' || steps.existing.outputs.exists != 'true'
         run: |
           npm ci --prefix aoe-sdk/typescript
           npm run build --prefix aoe-sdk/typescript
 
       - name: Fetch daily snapshot
         id: fetch
+        if: github.event_name == 'workflow_dispatch' || steps.existing.outputs.exists != 'true'
         env:
           AOE_TOKEN: ${{ secrets.AOE_TOKEN }}
           AOE_CHANNEL: KY
         run: node scripts/daily-snapshot.mjs
 
       - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' || steps.existing.outputs.exists != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SNAPSHOT_DATE: ${{ steps.fetch.outputs.date }}
