@@ -162,7 +162,8 @@ body {
   max-width: none;
 }
 
-.VPHero .name .clip {
+.VPHero .name,
+.VPHero .name.clip {
   background: linear-gradient(100deg, #e8eef8 8%, #74b8ff 55%, #5fd39a 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -212,7 +213,8 @@ body {
 }
 
 @media (max-width: 960px) {
-  .VPHero .name .clip {
+  .VPHero .name,
+  .VPHero .name.clip {
     font-size: 32px !important;
   }
 
