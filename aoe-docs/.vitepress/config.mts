@@ -17,7 +17,6 @@ export default defineConfig({
     hostname: 'https://openspace-ea.com'
   },
   themeConfig: {
-    logo: '/logo.svg',
     siteTitle: 'AOE 文档',
     nav: [
       { text: '指南', link: '/guide/', activeMatch: '/guide/' },
